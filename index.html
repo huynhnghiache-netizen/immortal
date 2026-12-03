@@ -66,6 +66,9 @@
   .photo { display: block; width: 330px; height: 440px; object-fit: cover; margin: 0 auto; border: 6px solid #6b3f16; border-radius: 4px; box-shadow: 0 5px 14px rgba(40,20,0,.45); filter: sepia(.35) contrast(1.05); }
   #quote { background: rgba(5,3,0,.35); } .qp { position: relative; width: 640px; max-height: 560px; background: #f4e6bf; border: 4px solid #6b3f16; border-radius: 6px; padding: 26px 30px 22px; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform: rotate(-.4deg); } .qb { font-size: 17px; line-height: 1.45; max-height: 500px; overflow-y: auto; padding-right: 8px; } .qb p { margin: 6px 0; }
   .qxx { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; background: #c62828; color: #fff; border: 2px solid #fff; border-radius: 5px; font: 700 18px/26px Arial, sans-serif; text-align: center; cursor: pointer; z-index: 2; }
+  #intro { position: absolute; inset: 0; z-index: 46; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f5d0a9; font-family: 'Lora', Georgia, serif; pointer-events: none; transition: opacity 1s; }
+  #intro h2 { font: 700 40px 'Playfair Display', Georgia, serif; letter-spacing: 8px; } #intro p { margin-top: 18px; font: italic 24px 'Lora', Georgia, serif; } #intro .bar { width: 360px; height: 8px; margin-top: 22px; border: 2px solid #f5d0a9; border-radius: 5px; overflow: hidden; } #intro .bar i { display: block; height: 100%; width: 0; background: #f5d0a9; transition: width .3s; }
+  #intro.rdy .bar { display: none; } #intro.rdy p { animation: pls 1.6s ease-in-out infinite; } @keyframes pls { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
   #bf, #nov { transition: opacity .8s; }
   /* ===== màn hình mật khẩu ===== */
   #pwui { position: absolute; inset: 0; z-index: 80; background: rgba(26,16,8,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; transition: opacity .6s; }
@@ -95,6 +98,7 @@
   <canvas id="bf" width="320" height="180"></canvas>
   <div id="fade"></div><div id="eye"><div class="lid top"></div><div class="lid bot"></div></div>
   <div id="h3d">N: đổi ngày / đêm &nbsp;·&nbsp; M: tắt/bật âm thanh</div>
+  <div id="intro"><h2>LÀNG</h2><p id="itx">Đang tải...</p><div class="bar"><i id="ibar"></i></div></div>
   <div id="snd" title="Bật/tắt âm thanh (M)">♪</div>
 </div>
 <script>
@@ -418,8 +422,8 @@ async function go(n) {
   try {
     if (windG) windG.gain.linearRampToValueAtTime(.05, AC.currentTime + 1);
     $('h3d').classList.remove('on');
-    if (from === 0 && n === 1) { await eyeOpen(); }
-    else if (from === 1 && n === 0) { await eyeClose(); }
+    if (from === 0 && n === 1) { $('intro').style.opacity = 0; await eyeOpen(); $('intro').style.display = 'none'; }
+    else if (from === 1 && n === 0) { $('intro').style.display = 'flex'; $('intro').style.opacity = 1; await eyeClose(); }
     else if (from === 1 && n === 2) { await zoomIn(2); }
     else if (from === 2 && n === 1) { await zoomOut(1, 2); }
     else if (from === K + 1 && n === END) { await zoomOut(END, K + 1); }
@@ -429,6 +433,12 @@ async function go(n) {
     if (n === 1 || n === END) $('h3d').classList.add('on');
   } finally { busy = false; }
 }
+
+// ---------- màn hình tải ----------
+(async () => { const ib = $('ibar'), it = $('itx'), box = $('intro'); let k = 0; const tk = setInterval(() => { k = Math.min(90, k + 6); ib.style.width = k + '%'; }, 120);
+  const imgs = [...document.images].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }));
+  await Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, ...imgs, sleep(1200)]), sleep(6000)]); clearInterval(tk); ib.style.width = '100%'; await sleep(250);
+  box.classList.add('rdy'); it.textContent = 'Nhấn chuột (hoặc Enter) để mở mắt'; })();
 const next = () => go(cur + 1), prev = () => go(cur - 1);
 
 const locked = false;
