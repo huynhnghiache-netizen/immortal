@@ -64,6 +64,20 @@
   .btn { display: inline-block; margin-top: 14px; padding: 10px 22px; font: 700 21px 'Lora', serif; color: #fff6e0; background: #8a3b22; border: 3px solid #5a2412; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 0 #3e1a0c; } .btn:hover { background: #a64a2c; }
   #quote { position: absolute; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(5,3,0,.7); } .qp { width: 900px; max-height: 620px; display: flex; flex-direction: column; background: #ecd9a8; border: 8px double #6b3f16; border-radius: 10px; padding: 20px 28px; color: #3b2410; font-family: 'Lora', Georgia, serif; } .qh { font: 900 28px 'Playfair Display', serif; margin-bottom: 8px; color: #3b1f08; text-align: center; } .qb { overflow-y: auto; font-size: 20px; line-height: 1.5; padding-right: 10px; } .qb p { margin: 8px 0; text-indent: 0; } .qx { align-self: center; margin-top: 12px; padding: 8px 28px; font: 700 20px 'Lora', serif; color: #fff6e0; background: #8a3b22; border: 3px solid #5a2412; border-radius: 8px; cursor: pointer; }
   #bf, #nov { transition: opacity .8s; }
+  /* ===== màn hình mật khẩu ===== */
+  #pwui { position: absolute; inset: 0; z-index: 80; background: rgba(26,16,8,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; transition: opacity .6s; }
+  #pwbox { width: 440px; background: #F7F1E1; border: 8px solid #5D4037; border-radius: 12px; padding: 32px 30px; text-align: center; color: #2C1E16; box-shadow: 0 24px 60px rgba(0,0,0,.7), inset 0 0 0 2px #3e2a22; }
+  #pwbox h3 { font: 900 30px 'Merriweather', Georgia, serif; margin-bottom: 10px; letter-spacing: 2px; }
+  #pwbox p { font: italic 18px 'Lora', serif; color: #4a3326; margin-bottom: 20px; }
+  #pwinput { width: 220px; padding: 10px 14px; font: 700 28px 'Merriweather', serif; text-align: center; letter-spacing: 8px; border: 3px solid #5D4037; border-radius: 8px; background: #fffaf0; color: #2C1E16; outline: none; -webkit-user-select: text; user-select: text; }
+  #pwinput:focus { border-color: #A52A2A; }
+  #pwerr { height: 24px; margin-top: 10px; font: 600 16px 'Lora', serif; color: #c62828; opacity: 0; transition: opacity .2s; }
+  #pwerr.on { opacity: 1; }
+  #pwbtn { margin-top: 14px; font: 700 20px 'Lora', serif; padding: 10px 36px; border: 3px solid #3e2a22; background: #5D4037; color: #F7F1E1; border-radius: 8px; cursor: pointer; transition: background .2s; }
+  #pwbtn:hover { background: #7a574b; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .shake { animation: shake .28s ease-in-out; }
+
   #snd { position: absolute; right: 18px; top: 14px; z-index: 50; width: 46px; height: 38px; border: 3px solid #fff; background: rgba(0,0,0,.45); color: #fff; font: 700 22px/32px Georgia, serif; text-align: center; border-radius: 4px; }
   #snd.off { color: #888; border-color: #888; }
   #eye { position: absolute; inset: 0; z-index: 45; pointer-events: none; } .lid { position: absolute; left: -4%; width: 108%; height: 62%; background: #000; } .lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 34% 34%; } .lid.bot { bottom: 0; border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
@@ -78,6 +92,17 @@
   <canvas id="bf" width="320" height="180"></canvas>
   <div id="fade"></div><div id="eye"><div class="lid top"></div><div class="lid bot"></div></div>
   <div id="h3d">O: vào thế giới 3D &nbsp;·&nbsp; N: đổi ngày / đêm</div>
+  <!-- Khung nhập mật khẩu -->
+  <div id="pwui">
+    <div id="pwbox">
+      <h3>CỔNG LÀNG CHỢ DẦU</h3>
+      <p>Nhập mật khẩu để bước vào không gian tác phẩm:</p>
+      <input type="password" id="pwinput" maxlength="10" placeholder="••••" autocomplete="off">
+      <div id="pwerr">Mật khẩu chưa đúng, xin thử lại!</div>
+      <button id="pwbtn">Mở cổng</button>
+    </div>
+  </div>
+
   <div id="snd" title="Bật/tắt âm thanh (M)">♪</div>
 </div>
 <script>
@@ -413,12 +438,24 @@ async function go(n) {
   } finally { busy = false; }
 }
 const next = () => go(cur + 1), prev = () => go(cur - 1);
+
+// ---------- mật khẩu ----------
+let locked = true; try { locked = sessionStorage.getItem('imm_ok') !== '1'; } catch (e) {}
+if (locked) { $('pwui').style.display = 'flex'; setTimeout(() => $('pwinput').focus(), 50); }
+function checkPassword() {
+  A();
+  if ($('pwinput').value.trim() === '7777') { try { sessionStorage.setItem('imm_ok', '1'); } catch (e) {} sChime(); $('pwui').style.opacity = '0'; setTimeout(() => { $('pwui').style.display = 'none'; locked = false; }, 600); }
+  else { tone(150, .25, 'sawtooth', .08, 100); $('pwerr').classList.add('on'); $('pwbox').classList.remove('shake'); void $('pwbox').offsetWidth; $('pwbox').classList.add('shake'); $('pwinput').value = ''; $('pwinput').focus(); }
+}
+$('pwbtn').addEventListener('click', (e) => { e.stopPropagation(); checkPassword(); });
+$('pwinput').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') checkPassword(); else $('pwerr').classList.remove('on'); });
+$('pwui').addEventListener('click', (e) => e.stopPropagation());
 let qOpen = false; const qEl = document.createElement('div'); qEl.id = 'quote'; qEl.innerHTML = '<div class="qp"><div class="qh">Nguyên văn đoạn trích</div><div class="qb">' + QUOTE.map((p) => '<p>' + p + '</p>').join('') + '</div><div class="qx">Đóng</div></div>'; $('wrap').appendChild(qEl);
 function setQ2(v) { qOpen = v; qEl.style.display = v ? 'flex' : 'none'; sFlip(); }
 qEl.addEventListener('click', (e) => { if (e.target === qEl || e.target.classList.contains('qx')) setQ2(false); e.stopPropagation(); });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#qbtn'); if (b) { e.stopPropagation(); setQ2(true); } }, true);
-addEventListener('click', (e) => { if (e.target.closest('#snd,#qbtn,#quote') || qOpen) return; next(); });
-addEventListener('keydown', (e) => { const k = e.key; if (qOpen) { if (k === 'Escape') setQ2(false); return; } if (k === 'o' || k === 'O') { location.href = 'world.html'; } else if (k === 'n' || k === 'N') toggleDN(); else if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); next(); } else if (k === 'Backspace' || k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); prev(); } else if (k === 'm' || k === 'M') setMute(!muted); else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } });
+addEventListener('click', (e) => { if (locked || e.target.closest('#snd,#qbtn,#quote') || qOpen) return; next(); });
+addEventListener('keydown', (e) => { const k = e.key; if (locked) return; if (qOpen) { if (k === 'Escape') setQ2(false); return; } if (k === 'o' || k === 'O') { location.href = 'world.html'; } else if (k === 'n' || k === 'N') toggleDN(); else if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); next(); } else if (k === 'Backspace' || k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); prev(); } else if (k === 'm' || k === 'M') setMute(!muted); else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } });
 window.__imm = { go, get cur() { return cur; }, get P() { return P; } };
 })();
 </script>
