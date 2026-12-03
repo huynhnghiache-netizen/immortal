@@ -63,6 +63,9 @@
   .h2s { font-size: 23px; font-weight: 700; color: #A52A2A; } .pc.sm li { font-size: 21px; margin: 8px 0; }
   .btn { display: inline-block; margin-top: 14px; padding: 10px 22px; font: 700 21px 'Lora', serif; color: #fff6e0; background: #8a3b22; border: 3px solid #5a2412; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 0 #3e1a0c; } .btn:hover { background: #a64a2c; }
   #quote { position: absolute; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(5,3,0,.7); } .qp { width: 900px; max-height: 620px; display: flex; flex-direction: column; background: #ecd9a8; border: 8px double #6b3f16; border-radius: 10px; padding: 20px 28px; color: #3b2410; font-family: 'Lora', Georgia, serif; } .qh { font: 900 28px 'Playfair Display', serif; margin-bottom: 8px; color: #3b1f08; text-align: center; } .qb { overflow-y: auto; font-size: 20px; line-height: 1.5; padding-right: 10px; } .qb p { margin: 8px 0; text-indent: 0; } .qx { align-self: center; margin-top: 12px; padding: 8px 28px; font: 700 20px 'Lora', serif; color: #fff6e0; background: #8a3b22; border: 3px solid #5a2412; border-radius: 8px; cursor: pointer; }
+  .photo { display: block; width: 330px; height: 440px; object-fit: cover; margin: 0 auto; border: 6px solid #6b3f16; border-radius: 4px; box-shadow: 0 5px 14px rgba(40,20,0,.45); filter: sepia(.35) contrast(1.05); }
+  #quote { background: rgba(5,3,0,.35); } .qp { position: relative; width: 640px; max-height: 560px; background: #f4e6bf; border: 4px solid #6b3f16; border-radius: 6px; padding: 26px 30px 22px; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform: rotate(-.4deg); } .qb { font-size: 17px; line-height: 1.45; max-height: 500px; overflow-y: auto; padding-right: 8px; } .qb p { margin: 6px 0; }
+  .qxx { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; background: #c62828; color: #fff; border: 2px solid #fff; border-radius: 5px; font: 700 18px/26px Arial, sans-serif; text-align: center; cursor: pointer; z-index: 2; }
   #bf, #nov { transition: opacity .8s; }
   /* ===== màn hình mật khẩu ===== */
   #pwui { position: absolute; inset: 0; z-index: 80; background: rgba(26,16,8,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; transition: opacity .6s; }
@@ -91,18 +94,7 @@
   <canvas id="nov" width="320" height="180"></canvas>
   <canvas id="bf" width="320" height="180"></canvas>
   <div id="fade"></div><div id="eye"><div class="lid top"></div><div class="lid bot"></div></div>
-  <div id="h3d">O: vào thế giới 3D &nbsp;·&nbsp; N: đổi ngày / đêm</div>
-  <!-- Khung nhập mật khẩu -->
-  <div id="pwui">
-    <div id="pwbox">
-      <h3>CỔNG LÀNG CHỢ DẦU</h3>
-      <p>Nhập mật khẩu để bước vào không gian tác phẩm:</p>
-      <input type="password" id="pwinput" maxlength="10" placeholder="••••" autocomplete="off">
-      <div id="pwerr">Mật khẩu chưa đúng, xin thử lại!</div>
-      <button id="pwbtn">Mở cổng</button>
-    </div>
-  </div>
-
+  <div id="h3d">N: đổi ngày / đêm &nbsp;·&nbsp; M: tắt/bật âm thanh</div>
   <div id="snd" title="Bật/tắt âm thanh (M)">♪</div>
 </div>
 <script>
@@ -376,7 +368,7 @@ const QUOTE = ['Cổ ông lão nghẹn ắng hẳn lại, da mặt tê rân rân
 const PAGES = [
   { c: 'title', h: `<div class="cont ttl"><canvas class="pix" data-pix="gate" width="160" height="120"></canvas><div class="tx"><div class="kic">CHUYÊN ĐỀ NGHỊ LUẬN VĂN HỌC</div><div class="tt">PHÂN TÍCH ĐOẠN TRÍCH<br>TRUYỆN NGẮN “LÀNG”</div><div class="au">(KIM LÂN)</div><div class="rl2"></div><div class="sb"><b>Phạm vi:</b> Tâm trạng ông Hai khi nghe tin làng Chợ Dầu theo giặc</div><div class="by">Thực hiện: <b>Nhóm 7 – Lớp 9</b></div></div></div>` },
   { c: 'members', h: `<canvas class="bgc" data-pix="village" width="320" height="180"></canvas><h1>THÀNH VIÊN NHÓM 7</h1>${MEM.map((m, i) => `<div class="mn" style="left:${m[1]}px;top:${m[2]}px;--c:${FFC[i]}">${m[0]}</div>`).join('')}` },
-  { c: 'content', h: two(pic('stall', 'Dưới gốc đa, những người tản cư trò chuyện chiều muộn'), txt('I. MỞ BÀI & VỊ TRÍ ĐOẠN TRÍCH', `<ul><li><b>Giới thiệu:</b> Tác giả <b>Kim Lân</b> – Truyện ngắn <b>Làng</b> (1948).</li><li><b>Vị trí đoạn trích:</b> Nằm ở phần giữa truyện ngắn, ngay sau khi ông Hai rời phòng thông tin trong tâm trạng <b>náo nức, phấn khởi</b> vì nghe tin quân ta thắng trận và tình cờ nghe được cuộc trò chuyện của những người đàn bà tản cư dưới gốc đa về việc <b>làng Chợ Dầu lập tề theo giặc</b>.</li><li><b>Vấn đề nghị luận:</b> Khắc họa sâu sắc nỗi <b>đau đớn, tủi nhục</b> và sự <b>giằng xé nội tâm</b> của ông Hai khi đột ngột nghe tin dữ về quê hương.</li></ul><div class="btn" id="qbtn">📖 Đọc nguyên văn đoạn trích</div>`, 'sm')) },
+  { c: 'content', h: two('<div class="pcol"><img class="photo" src="img/tacgia.jpg" alt="Ảnh minh họa"><div class="cap">Ảnh minh họa</div></div>', txt('I. MỞ BÀI & VỊ TRÍ ĐOẠN TRÍCH', `<ul><li><b>Giới thiệu:</b> Tác giả <b>Kim Lân</b> – Truyện ngắn <b>Làng</b> (1948).</li><li><b>Vị trí đoạn trích:</b> Nằm ở phần giữa truyện ngắn, ngay sau khi ông Hai rời phòng thông tin trong tâm trạng <b>náo nức, phấn khởi</b> vì nghe tin quân ta thắng trận và tình cờ nghe được cuộc trò chuyện của những người đàn bà tản cư dưới gốc đa về việc <b>làng Chợ Dầu lập tề theo giặc</b>.</li><li><b>Vấn đề nghị luận:</b> Khắc họa sâu sắc nỗi <b>đau đớn, tủi nhục</b> và sự <b>giằng xé nội tâm</b> của ông Hai khi đột ngột nghe tin dữ về quê hương.</li></ul><div class="btn" id="qbtn">📜 Xem ghi chú đoạn trích</div>`, 'sm')) },
   { c: 'content', h: two(pic('shock', 'Ông Hai chết lặng giữa đám đông'), txt('II. THÂN BÀI<br><span class="h2s">1. Cảm xúc bàng hoàng khi mới nghe tin</span>', `<ul><li><b>Phản ứng thể xác dữ dội:</b> <em>“Cổ ông lão nghẹn ắng hẳn lại, da mặt tê rân rân. Ông lão lặng đi, tưởng như đến không thở được.”</em> ➔ Nỗi đau đột ngột khiến ông <b>chết lặng</b>, mất đi cảm giác.</li><li><b>Sự cố gắng che giấu:</b> Cố nuốt nỗi đau vào trong, hỏi lại giọng <b>lạc hẳn đi</b>, tìm cớ lảng tránh đám đông <em>(“Hà, nắng gớm, về nào...”)</em>.</li><li><b>Sự xấu hổ, nhục nhã:</b> <b>Cúi gằm mặt</b> xuống mà đi vì cảm thấy mình cũng mang tội phản bội.</li></ul>`), true) },
   { c: 'content', h: two(pic('lamp', 'Căn buồng tối, ngọn đèn dầu chập chờn – ngột ngạt, bế tắc'), txt('II. THÂN BÀI<br><span class="h2s">2. Nỗi dằn vặt, tủi nhục khi về đến nhà</span>', `<ul><li><b>Thương con, tủi phận:</b> Nhìn đàn con ngây thơ, nước mắt ông lão <b>giàn ra</b> <em>(“Chúng nó cũng là trẻ con làng Việt gian đấy ư?”)</em>.</li><li><b>Nỗi ám ảnh, lo âu:</b> <b>Nơm nớp sợ hãi</b>, chỉ nghe tiếng chửi bóng gió bên ngoài cũng giật mình thon thót.</li><li><b>Sự bế tắc tột cùng:</b> Cả gia đình rơi vào cảnh bị xua đuổi, <b>không chốn dung thân</b>.</li></ul>`)) },
   { c: 'content', h: two(pic('quill', 'Ngòi bút Kim Lân lặn sâu vào nội tâm nhân vật'), txt('II. THÂN BÀI<br><span class="h2s">3. Đặc sắc nghệ thuật của đoạn trích</span>', `<ul><li><b>Tình huống truyện:</b> Tin đồn bất ngờ đẩy nhân vật vào tình thế <b>thử thách nghiệt ngã</b>.</li><li><b>Nghệ thuật miêu tả tâm lý:</b> Tinh tế từ biến đổi sinh lý <em>(cổ nghẹn, da mặt tê)</em> đến <b>độc thoại nội tâm</b> dằn vặt.</li><li><b>Ngôn ngữ & giọng điệu:</b> Khẩu ngữ tự nhiên, đậm chất <b>nông dân Bắc Bộ</b>; nhịp điệu dồn dập, ngắt quãng theo cảm xúc.</li></ul>`), true) },
@@ -439,23 +431,13 @@ async function go(n) {
 }
 const next = () => go(cur + 1), prev = () => go(cur - 1);
 
-// ---------- mật khẩu ----------
-let locked = true; try { locked = sessionStorage.getItem('imm_ok') !== '1'; } catch (e) {}
-if (locked) { $('pwui').style.display = 'flex'; setTimeout(() => $('pwinput').focus(), 50); }
-function checkPassword() {
-  A();
-  if ($('pwinput').value.trim() === '7777') { try { sessionStorage.setItem('imm_ok', '1'); } catch (e) {} sChime(); $('pwui').style.opacity = '0'; setTimeout(() => { $('pwui').style.display = 'none'; locked = false; }, 600); }
-  else { tone(150, .25, 'sawtooth', .08, 100); $('pwerr').classList.add('on'); $('pwbox').classList.remove('shake'); void $('pwbox').offsetWidth; $('pwbox').classList.add('shake'); $('pwinput').value = ''; $('pwinput').focus(); }
-}
-$('pwbtn').addEventListener('click', (e) => { e.stopPropagation(); checkPassword(); });
-$('pwinput').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') checkPassword(); else $('pwerr').classList.remove('on'); });
-$('pwui').addEventListener('click', (e) => e.stopPropagation());
-let qOpen = false; const qEl = document.createElement('div'); qEl.id = 'quote'; qEl.innerHTML = '<div class="qp"><div class="qh">Nguyên văn đoạn trích</div><div class="qb">' + QUOTE.map((p) => '<p>' + p + '</p>').join('') + '</div><div class="qx">Đóng</div></div>'; $('wrap').appendChild(qEl);
+const locked = false;
+let qOpen = false; const qEl = document.createElement('div'); qEl.id = 'quote'; qEl.innerHTML = '<div class="qp"><div class="qxx" title="Đóng">X</div><div class="qb">' + QUOTE.map((p) => '<p>' + p + '</p>').join('') + '</div></div>'; $('wrap').appendChild(qEl);
 function setQ2(v) { qOpen = v; qEl.style.display = v ? 'flex' : 'none'; sFlip(); }
-qEl.addEventListener('click', (e) => { if (e.target === qEl || e.target.classList.contains('qx')) setQ2(false); e.stopPropagation(); });
+qEl.addEventListener('click', (e) => { if (e.target === qEl || e.target.classList.contains('qxx')) setQ2(false); e.stopPropagation(); });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#qbtn'); if (b) { e.stopPropagation(); setQ2(true); } }, true);
 addEventListener('click', (e) => { if (locked || e.target.closest('#snd,#qbtn,#quote') || qOpen) return; next(); });
-addEventListener('keydown', (e) => { const k = e.key; if (locked) return; if (qOpen) { if (k === 'Escape') setQ2(false); return; } if (k === 'o' || k === 'O') { location.href = 'world.html'; } else if (k === 'n' || k === 'N') toggleDN(); else if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); next(); } else if (k === 'Backspace' || k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); prev(); } else if (k === 'm' || k === 'M') setMute(!muted); else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } });
+addEventListener('keydown', (e) => { const k = e.key; if (locked) return; if (qOpen) { if (k === 'Escape') setQ2(false); return; } if (k === 'n' || k === 'N') toggleDN(); else if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); next(); } else if (k === 'Backspace' || k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); prev(); } else if (k === 'm' || k === 'M') setMute(!muted); else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } });
 window.__imm = { go, get cur() { return cur; }, get P() { return P; } };
 })();
 </script>
