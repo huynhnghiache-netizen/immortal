@@ -25,6 +25,20 @@
   #snd { position: absolute; right: 18px; top: 14px; z-index: 60; width: 46px; height: 38px; border: 3px solid #fff6e0; background: rgba(40,22,8,.5); color: #fff6e0; font: 700 22px/32px Georgia, serif; text-align: center; border-radius: 6px; cursor: pointer; }
   #snd.off { opacity: .5; }
 
+  /* ===== màn hình mật khẩu ===== */
+  #pwui { position: absolute; inset: 0; z-index: 80; background: rgba(26,16,8,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; transition: opacity .6s; }
+  #pwbox { width: 440px; background: #F7F1E1; border: 8px solid #5D4037; border-radius: 12px; padding: 32px 30px; text-align: center; color: #2C1E16; box-shadow: 0 24px 60px rgba(0,0,0,.7), inset 0 0 0 2px #3e2a22; }
+  #pwbox h3 { font: 900 30px 'Merriweather', Georgia, serif; margin-bottom: 10px; letter-spacing: 2px; }
+  #pwbox p { font: italic 18px 'Lora', serif; color: #4a3326; margin-bottom: 20px; }
+  #pwinput { width: 220px; padding: 10px 14px; font: 700 28px 'Merriweather', serif; text-align: center; letter-spacing: 8px; border: 3px solid #5D4037; border-radius: 8px; background: #fffaf0; color: #2C1E16; outline: none; -webkit-user-select: text; user-select: text; }
+  #pwinput:focus { border-color: #A52A2A; }
+  #pwerr { height: 24px; margin-top: 10px; font: 600 16px 'Lora', serif; color: #c62828; opacity: 0; transition: opacity .2s; }
+  #pwerr.on { opacity: 1; }
+  #pwbtn { margin-top: 14px; font: 700 20px 'Lora', serif; padding: 10px 36px; border: 3px solid #3e2a22; background: #5D4037; color: #F7F1E1; border-radius: 8px; cursor: pointer; transition: background .2s; }
+  #pwbtn:hover { background: #7a574b; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .shake { animation: shake .28s ease-in-out; }
+
   /* ===== sách 2D ===== */
   #bookui { position: absolute; inset: 0; z-index: 30; display: none; }
   #book { position: absolute; left: 110px; top: 44px; width: 1060px; height: 624px; background: #5D4037; border-radius: 12px; padding: 20px; display: flex; box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 0 0 3px #3e2a22, inset 0 0 24px rgba(0,0,0,.4); }
@@ -67,6 +81,18 @@
   <div id="dim"></div>
   <div id="hint"><span id="hintT"></span></div>
   <div id="keys">Di chuyển: W A S D hoặc phím mũi tên</div>
+  
+  <!-- Khung nhập mật khẩu -->
+  <div id="pwui">
+    <div id="pwbox">
+      <h3>CỔNG LÀNG CHỢ DẦU</h3>
+      <p>Nhập mật khẩu để bước vào không gian tác phẩm:</p>
+      <input type="password" id="pwinput" maxlength="10" placeholder="••••" autocomplete="off">
+      <div id="pwerr">Mật khẩu chưa đúng, xin thử lại!</div>
+      <button id="pwbtn">Mở cổng</button>
+    </div>
+  </div>
+
   <div id="bookui">
     <div id="book"><div class="pgL"></div><div class="pgR"></div><div id="pnum"></div></div>
     <div class="nav" id="prev">‹</div><div class="nav" id="next">›</div>
@@ -185,14 +211,14 @@ const stages = [
     dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: U.t }, vertexShader: 'uniform float t; attribute vec2 ph; varying float vB; void main(){ vec3 p = position + vec3(sin(t*ph.y*.5+ph.x)*1.6, sin(t*ph.y*.4+ph.x*2.)*.6, cos(t*ph.y*.45+ph.x)*1.6); vec4 mv = modelViewMatrix * vec4(p,1.); vB = .4 + .6 * pow(max(0., sin(t*ph.y*1.5+ph.x*3.)), 2.); gl_PointSize = 70. / -mv.z * (.5 + vB); gl_Position = projectionMatrix * mv; }', fragmentShader: 'varying float vB; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., 0., d); gl_FragColor = vec4(1., .86, .5, a * a * vB * .8); }' })); dust.frustumCulled = false; sc.add(dust);
     // lá rơi
     leafM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.3, .2), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), LEAF_N); const c = new THREE.Color(); ['#8ab34a', '#c9b84a', '#e8a838', '#d97a2a'].forEach((h, i) => { for (let k = i; k < LEAF_N; k += 4) leafM.setColorAt(k, c.set(h)); }); for (let i = 0; i < LEAF_N; i++) leafD.push({ x: rr(-9, 9), y: rr(.5, 14), z: rr(-6, 7), v: rr(.5, 1.2), p: rr(0, 6) }); sc.add(leafM);
-    // diều (nâu đỏ, vàng đất)
+    // diều
     [[0, '#9a3b22', '#d9a441', new THREE.Vector3(15, .3, 10), new THREE.Vector3(11, 14, -2)], [1, '#c9822f', '#7a2e1c', new THREE.Vector3(19, .3, 13), new THREE.Vector3(18, 11, 1)]].forEach(([i, c1, c2, anc, base]) => {
       const grp = new THREE.Group(), mk = (pts, col) => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => s.lineTo(p[0], p[1])); return new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide })); };
       grp.add(mk([[0, 1.4], [-.9, 0], [0, -1.4]], c1), mk([[0, 1.4], [.9, 0], [0, -1.4]], c2)); const tail = []; for (let k = 0; k < 8; k++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(.28, .34), new THREE.MeshLambertMaterial({ color: k % 2 ? c1 : '#e8c878', side: THREE.DoubleSide })); grp.add(t); tail.push(t); }
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(26 * 3), 3)); const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xfff0d8, transparent: true, opacity: .75 })); line.frustumCulled = false; sc.add(grp, line); kites.push({ grp, tail, line, anc, base, ph: i * 1.7 });
     });
     for (let i = 0; i < 4; i++) { const g = new THREE.Group(), mk = (s) => { const geo = new THREE.PlaneGeometry(1.1, .35); geo.translate(s * .55, 0, 0); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x3a2a30, side: THREE.DoubleSide })); g.add(m); return m; }; const a = mk(1), b = mk(-1); sc.add(g); birds.push({ g, a, b, x: rr(-60, 60), y: rr(20, 32), z: rr(-26, -10), v: rr(2.5, 4), p: rr(0, 6) }); }
-    // nhân vật: người nông dân đội nón lá
+    // nhân vật
     player = new THREE.Group(); const skin = L('#e0ae84'), shirt = L('#5a3d2a'), pants = L('#2d2a28'), hat = L('#e2c57a');
     const body = new THREE.Mesh(new THREE.CylinderGeometry(.34, .42, .95, 8), shirt); body.position.y = 1.15; player.add(body); const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), skin); head.position.y = 1.85; player.add(head);
     const brim = new THREE.Mesh(new THREE.ConeGeometry(.85, .42, 14), hat); brim.position.y = 2.15; player.add(brim); const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(.05, .2, .1, 8), L('#a8843a')); hatTop.position.y = 2.38; player.add(hatTop);
@@ -288,7 +314,38 @@ async function closeBook() {
 function openBoard() { if (state !== 'play') return; state = 'board'; hintEl.classList.remove('on'); $('bt').value = boardText; $('boardui').style.display = 'flex'; $('dim').classList.add('on'); sPing(); setTimeout(() => $('bt').focus(), 50); }
 function closeBoard(save) { if (state !== 'board') return; if (save) { boardText = $('bt').value.trim() || DEF_BOARD; try { localStorage.setItem('immortal_board', boardText); } catch (e) {} paintBoard(); sRustle(); } $('boardui').style.display = 'none'; $('dim').classList.remove('on'); hintTarget = null; state = 'play'; }
 $('bsave').addEventListener('click', () => closeBoard(true)); $('bcancel').addEventListener('click', () => closeBoard(false)); $('panel').addEventListener('click', (e) => e.stopPropagation());
+
+// ================= xử lý mật khẩu =================
+function checkPassword() {
+  A();
+  if ($('pwinput').value.trim() === '7777') {
+    sPing();
+    $('pwui').style.opacity = '0';
+    setTimeout(() => {
+      $('pwui').style.display = 'none';
+      state = 'play';
+      $('keys').classList.add('on');
+      setTimeout(() => $('keys').classList.remove('on'), 9000);
+    }, 600);
+  } else {
+    tone(150, 0.25, 'sawtooth', 0.08, 100);
+    $('pwerr').classList.add('on');
+    $('pwbox').classList.remove('shake');
+    void $('pwbox').offsetWidth;
+    $('pwbox').classList.add('shake');
+    $('pwinput').value = '';
+    $('pwinput').focus();
+  }
+}
+$('pwbtn').addEventListener('click', checkPassword);
+$('pwinput').addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Enter') checkPassword();
+  else $('pwerr').classList.remove('on');
+});
+
 addEventListener('keydown', (e) => {
+  if (state === 'pw') return;
   if (state === 'board') { if (e.key === 'Escape') closeBoard(false); return; }
   if (e.code === 'KeyM') { setMute(!muted); return; }
   if (state === 'play') { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); keys[e.code] = true; if (e.code === 'KeyE') act(); }
@@ -336,7 +393,12 @@ function pixStep(now) { if (now - lastPix < 66) return; lastPix = now; pixList.f
   for (const [txt, fn] of stages) { lt.textContent = txt; await nextFrame(); await sleep(30); fn(); done++; lb.style.width = (done / total * 100) + '%'; }
   lt.textContent = 'Chuẩn bị ánh sáng và bóng đổ...'; paintBoard(); await nextFrame(); cam.position.copy(chase().p); tgt.copy(chase().t); cam.lookAt(tgt); R3.compile(sc, cam); for (let i = 0; i < 3; i++) { updateWorld(performance.now(), .016); R3.render(sc, cam); await nextFrame(); } done++; lb.style.width = (done / total * 100) + '%';
   lt.textContent = 'Đang tải xong...'; await sleep(500); lb.style.width = '100%'; requestAnimationFrame(frame);
-  await sleep(300); $('loader').style.opacity = 0; await sleep(1000); $('loader').style.display = 'none'; state = 'play'; $('keys').classList.add('on'); setTimeout(() => $('keys').classList.remove('on'), 9000);
+  await sleep(300); $('loader').style.opacity = 0; await sleep(1000); $('loader').style.display = 'none';
+  
+  // Hiển thị hộp thoại mật khẩu sau khi tải xong
+  state = 'pw';
+  $('pwui').style.display = 'flex';
+  setTimeout(() => $('pwinput').focus(), 50);
 })();
 window.__imm = { get state() { return state; }, get player() { return player; }, openBook, closeBook, flipTo, act, get hint() { return hintTarget; } };
 </script>
